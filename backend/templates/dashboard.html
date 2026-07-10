@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phishing Defense Center - Admin Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <span class="logo-text">Phish<span>Guard</span></span>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="overview">
+                    <i class="fa-solid fa-chart-pie"></i> Overview
+                </button>
+                <button class="nav-item" data-tab="logs">
+                    <i class="fa-solid fa-list-check"></i> Scans Log
+                </button>
+                <button class="nav-item" data-tab="rules">
+                    <i class="fa-solid fa-list-ol"></i> Domain Lists
+                </button>
+                <button class="nav-item" data-tab="model">
+                    <i class="fa-solid fa-brain"></i> Classifier Settings
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span>Guard Engine Online</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <h1>Admin Command Center</h1>
+                <div class="header-actions">
+                    <span class="refresh-badge" id="last-updated">Last updated: Just now</span>
+                    <button class="btn btn-secondary btn-icon" id="btn-refresh-global"><i class="fa-solid fa-arrows-rotate"></i></button>
+                </div>
+            </header>
+
+            <!-- TAB: OVERVIEW -->
+            <section class="tab-pane active" id="tab-overview">
+                <!-- Stats Cards Grid -->
+                <div class="stats-grid">
+                    <div class="stats-card">
+                        <div class="card-icon blue"><i class="fa-solid fa-globe"></i></div>
+                        <div class="card-data">
+                            <span class="card-label">Total Scanned URLs</span>
+                            <span class="card-value" id="stat-total-scans">0</span>
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="card-icon red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <div class="card-data">
+                            <span class="card-label">Phishing Intercepted</span>
+                            <span class="card-value text-red" id="stat-phishing-count">0</span>
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="card-icon green"><i class="fa-solid fa-bolt"></i></div>
+                        <div class="card-data">
+                            <span class="card-label">Fast-Path Matches</span>
+                            <span class="card-value text-green" id="stat-fastpath-count">0</span>
+                        </div>
+                    </div>
+                    <div class="stats-card">
+                        <div class="card-icon purple"><i class="fa-solid fa-gauge-high"></i></div>
+                        <div class="card-data">
+                            <span class="card-label">Model Accuracy</span>
+                            <span class="card-value text-purple" id="stat-model-accuracy">0.0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Logs Brief & Action Area -->
+                <div class="overview-layout">
+                    <div class="overview-card main-log-brief">
+                        <div class="card-header">
+                            <h2>Recent Interceptions</h2>
+                            <button class="btn btn-text view-all-logs" data-tab="logs">View All</button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>URL</th>
+                                        <th>Verdict</th>
+                                        <th>Risk Confidence</th>
+                                        <th>Method</th>
+                                        <th>Timestamp</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-logs-table">
+                                    <tr>
+                                        <td colspan="5" class="empty-row">Loading recent activity...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: LOGS -->
+            <section class="tab-pane" id="tab-logs">
+                <div class="overview-card">
+                    <div class="card-header search-header">
+                        <h2>Detailed Classification Logs</h2>
+                        <div class="search-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="log-search-input" placeholder="Search URLs...">
+                        </div>
+                    </div>
+                    <div class="table-container full-height">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Target URL</th>
+                                    <th>Verdict</th>
+                                    <th>Probability</th>
+                                    <th>Detection Method</th>
+                                    <th>Scan Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-table-body">
+                                <tr>
+                                    <td colspan="6" class="empty-row">No scan logs available.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: RULES -->
+            <section class="tab-pane" id="tab-rules">
+                <div class="rules-container">
+                    <!-- Whitelist Card -->
+                    <div class="overview-card rules-card">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-circle-check text-green icon-spaced"></i> Whitelisted Domains</h2>
+                            <button class="btn btn-primary btn-sm btn-add-domain" data-type="whitelist">
+                                <i class="fa-solid fa-plus"></i> Add
+                            </button>
+                        </div>
+                        <div class="list-container" id="whitelist-domains-list">
+                            <!-- Populated by JS -->
+                            <div class="loading-spinner">Loading domain whitelist...</div>
+                        </div>
+                    </div>
+
+                    <!-- Blacklist Card -->
+                    <div class="overview-card rules-card">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-circle-xmark text-red icon-spaced"></i> Blacklisted Domains</h2>
+                            <button class="btn btn-danger btn-sm btn-add-domain" data-type="blacklist">
+                                <i class="fa-solid fa-plus"></i> Add
+                            </button>
+                        </div>
+                        <div class="list-container" id="blacklist-domains-list">
+                            <!-- Populated by JS -->
+                            <div class="loading-spinner">Loading domain blacklist...</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: MODEL SETTINGS -->
+            <section class="tab-pane" id="tab-model">
+                <div class="model-settings-layout">
+                    <!-- Left: Model Metrics -->
+                    <div class="overview-card model-metrics-card">
+                        <h2>Model Performance Metrics</h2>
+                        <p class="section-desc">These metrics display the classification accuracy of the Random Forest model calculated against the evaluation dataset.</p>
+                        
+                        <div class="metrics-display-grid">
+                            <div class="metric-box">
+                                <span class="metric-num" id="metrics-accuracy">0%</span>
+                                <span class="metric-lbl">Accuracy</span>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-num" id="metrics-precision">0%</span>
+                                <span class="metric-lbl">Precision</span>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-num" id="metrics-recall">0%</span>
+                                <span class="metric-lbl">Recall</span>
+                            </div>
+                            <div class="metric-box">
+                                <span class="metric-num" id="metrics-f1">0%</span>
+                                <span class="metric-lbl">F1 Score</span>
+                            </div>
+                        </div>
+                        
+                        <div class="model-metadata">
+                            <p><strong>Training Samples:</strong> <span id="metrics-samples">0</span> rows</p>
+                            <p><strong>Last Trained:</strong> <span id="metrics-trained-at">Never</span></p>
+                        </div>
+                    </div>
+
+                    <!-- Right: Model Operations -->
+                    <div class="overview-card model-ops-card">
+                        <h2>Classifier Control Panel</h2>
+                        <p class="section-desc">Trigger a manual training run to regenerate the classifier model based on updated features and configurations.</p>
+                        
+                        <div class="ops-button-wrapper">
+                            <button class="btn btn-primary btn-large" id="btn-retrain-model">
+                                <i class="fa-solid fa-gears icon-spaced"></i> Retrain Random Forest Model
+                            </button>
+                            <div class="retrain-status-text" id="retrain-status-text"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="add-domain-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add Domain Rule</h3>
+                <button class="modal-close" id="btn-close-modal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="input-domain-name">Domain Name</label>
+                    <input type="text" id="input-domain-name" placeholder="e.g. maliciousexample.com" required>
+                    <small>Enter a hostname (without http:// or trailing slashes).</small>
+                </div>
+                <input type="hidden" id="input-domain-type">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="btn-cancel-modal">Cancel</button>
+                <button class="btn btn-primary" id="btn-save-domain">Save Rule</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Scripts -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // State
+            let currentTab = 'overview';
+            let allLogs = [];
+            
+            // Elements
+            const tabs = document.querySelectorAll('.nav-item');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+            const logsTableBody = document.getElementById('logs-table-body');
+            const recentLogsTable = document.getElementById('recent-logs-table');
+            const whitelistList = document.getElementById('whitelist-domains-list');
+            const blacklistList = document.getElementById('blacklist-domains-list');
+            
+            const totalScansVal = document.getElementById('stat-total-scans');
+            const phishingCountVal = document.getElementById('stat-phishing-count');
+            const fastpathCountVal = document.getElementById('stat-fastpath-count');
+            const modelAccuracyVal = document.getElementById('stat-model-accuracy');
+            
+            const metricsAccuracy = document.getElementById('metrics-accuracy');
+            const metricsPrecision = document.getElementById('metrics-precision');
+            const metricsRecall = document.getElementById('metrics-recall');
+            const metricsF1 = document.getElementById('metrics-f1');
+            const metricsSamples = document.getElementById('metrics-samples');
+            const metricsTrainedAt = document.getElementById('metrics-trained-at');
+            
+            const btnRefreshGlobal = document.getElementById('btn-refresh-global');
+            const btnRetrain = document.getElementById('btn-retrain-model');
+            const retrainStatusText = document.getElementById('retrain-status-text');
+            const logSearchInput = document.getElementById('log-search-input');
+            const lastUpdatedBadge = document.getElementById('last-updated');
+            
+            // Modal Elements
+            const modal = document.getElementById('add-domain-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const inputDomainName = document.getElementById('input-domain-name');
+            const inputDomainType = document.getElementById('input-domain-type');
+            const btnCloseModal = document.getElementById('btn-close-modal');
+            const btnCancelModal = document.getElementById('btn-cancel-modal');
+            const btnSaveDomain = document.getElementById('btn-save-domain');
+            
+            // Tab Navigation
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const selectedTab = tab.getAttribute('data-tab');
+                    
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabPanes.forEach(pane => pane.classList.remove('active'));
+                    
+                    tab.classList.add('active');
+                    document.getElementById(`tab-${selectedTab}`).classList.add('active');
+                    currentTab = selectedTab;
+                    
+                    // Specific fetches
+                    if (selectedTab === 'logs') {
+                        fetchLogs();
+                    } else if (selectedTab === 'rules') {
+                        fetchDomains();
+                    } else if (selectedTab === 'model') {
+                        fetchMetrics();
+                    }
+                });
+            });
+            
+            // Redirect overview view-all button
+            document.querySelector('.view-all-logs').addEventListener('click', () => {
+                const logsTabBtn = document.querySelector('.nav-item[data-tab="logs"]');
+                if (logsTabBtn) logsTabBtn.click();
+            });
+
+            // Global Refresh
+            btnRefreshGlobal.addEventListener('click', () => {
+                refreshAll();
+            });
+
+            function formatTime(isoString) {
+                try {
+                    const date = new Date(isoString);
+                    return date.toLocaleString();
+                } catch(e) {
+                    return isoString;
+                }
+            }
+
+            function updateSummaryStats(logs, accuracy) {
+                totalScansVal.textContent = logs.length;
+                const phishing = logs.filter(l => l.verdict === 'phishing');
+                phishingCountVal.textContent = phishing.length;
+                const fastpath = logs.filter(l => l.is_fast_path);
+                fastpathCountVal.textContent = fastpath.length;
+                modelAccuracyVal.textContent = accuracy;
+            }
+
+            // Fetch logs
+            function fetchLogs() {
+                fetch('/admin/api/logs')
+                    .then(res => res.json())
+                    .then(data => {
+                        allLogs = data;
+                        renderLogs(data);
+                        renderRecentLogs(data.slice(0, 7));
+                        lastUpdatedBadge.textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+                    })
+                    .catch(err => console.error("Error fetching logs:", err));
+            }
+
+            function renderRecentLogs(logs) {
+                if (logs.length === 0) {
+                    recentLogsTable.innerHTML = `<tr><td colspan="5" class="empty-row">No recent activity logged.</td></tr>`;
+                    return;
+                }
+                recentLogsTable.innerHTML = logs.map(l => {
+                    const badgeClass = l.verdict === 'phishing' ? 'badge-danger' : 'badge-success';
+                    const methodText = l.is_fast_path ? 'Fast Path' : 'ML Model';
+                    const methodClass = l.is_fast_path ? 'method-fast' : 'method-ml';
+                    return `
+                        <tr>
+                            <td class="url-cell" title="${l.url}">${l.url}</td>
+                            <td><span class="badge ${badgeClass}">${l.verdict.toUpperCase()}</span></td>
+                            <td>${(l.probability * 100).toFixed(1)}%</td>
+                            <td><span class="method-tag ${methodClass}">${methodText}</span></td>
+                            <td class="time-cell">${formatTime(l.created_at)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            function renderLogs(logs) {
+                if (logs.length === 0) {
+                    logsTableBody.innerHTML = `<tr><td colspan="6" class="empty-row">No scan logs available.</td></tr>`;
+                    return;
+                }
+                logsTableBody.innerHTML = logs.map(l => {
+                    const badgeClass = l.verdict === 'phishing' ? 'badge-danger' : 'badge-success';
+                    const methodText = l.is_fast_path ? 'Fast Path' : 'ML Classifier';
+                    const methodClass = l.is_fast_path ? 'method-fast' : 'method-ml';
+                    return `
+                        <tr>
+                            <td>${l.id}</td>
+                            <td class="url-cell text-left" title="${l.url}">${l.url}</td>
+                            <td><span class="badge ${badgeClass}">${l.verdict.toUpperCase()}</span></td>
+                            <td>${(l.probability * 100).toFixed(1)}%</td>
+                            <td><span class="method-tag ${methodClass}">${methodText}</span></td>
+                            <td>${formatTime(l.created_at)}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Search logs
+            logSearchInput.addEventListener('input', (e) => {
+                const term = e.target.value.toLowerCase().strip();
+                if (!term) {
+                    renderLogs(allLogs);
+                } else {
+                    const filtered = allLogs.filter(l => l.url.toLowerCase().includes(term));
+                    renderLogs(filtered);
+                }
+            });
+
+            // Fetch domains whitelist/blacklist
+            function fetchDomains() {
+                fetch('/admin/api/domains')
+                    .then(res => res.json())
+                    .then(data => {
+                        renderDomainList(data.whitelist, whitelistList, 'whitelist');
+                        renderDomainList(data.blacklist, blacklistList, 'blacklist');
+                    })
+                    .catch(err => console.error("Error fetching domains:", err));
+            }
+
+            function renderDomainList(domains, container, type) {
+                if (domains.length === 0) {
+                    container.innerHTML = `<div class="empty-list">No domains rules registered.</div>`;
+                    return;
+                }
+                container.innerHTML = domains.map(d => `
+                    <div class="domain-row">
+                        <span class="domain-name" title="${d}">${d}</span>
+                        <button class="btn btn-icon btn-text-danger btn-delete-domain" data-domain="${d}">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </div>
+                `).join('');
+                
+                // Add delete event listeners
+                container.querySelectorAll('.btn-delete-domain').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const domain = btn.getAttribute('data-domain');
+                        if (confirm(`Remove domain "${domain}" from local list?`)) {
+                            deleteDomainRule(domain);
+                        }
+                    });
+                });
+            }
+
+            function deleteDomainRule(domain) {
+                fetch('/admin/api/domains/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ domain })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        fetchDomains();
+                        fetchLogs(); // refresh counts if logs are relevant
+                    } else {
+                        alert("Error: " + data.error);
+                    }
+                })
+                .catch(err => console.error("Error deleting domain:", err));
+            }
+
+            // Add domain Modal logic
+            document.querySelectorAll('.btn-add-domain').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const type = btn.getAttribute('data-type');
+                    inputDomainType.value = type;
+                    modalTitle.innerHTML = `Add to <span class="${type === 'whitelist' ? 'text-green' : 'text-red'}">${type.toUpperCase()}</span>`;
+                    inputDomainName.value = '';
+                    modal.style.display = 'flex';
+                });
+            });
+
+            const hideModal = () => { modal.style.display = 'none'; };
+            btnCloseModal.addEventListener('click', hideModal);
+            btnCancelModal.addEventListener('click', hideModal);
+            
+            btnSaveDomain.addEventListener('click', () => {
+                const domain = inputDomainName.value.trim().toLowerCase();
+                const type = inputDomainType.value;
+                if (!domain) {
+                    alert("Please enter a domain name.");
+                    return;
+                }
+                
+                fetch('/admin/api/domains', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ domain, type })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        hideModal();
+                        fetchDomains();
+                    } else {
+                        alert("Error: " + data.error);
+                    }
+                })
+                .catch(err => console.error("Error saving domain rule:", err));
+            });
+
+            // Fetch model metrics
+            let currentAccuracyStr = "0.0%";
+            function fetchMetrics() {
+                fetch('/admin/api/metrics')
+                    .then(res => {
+                        if (!res.ok) throw new Error("Metrics not available");
+                        return res.json();
+                    })
+                    .then(data => {
+                        metricsAccuracy.textContent = (data.accuracy * 100).toFixed(1) + '%';
+                        metricsPrecision.textContent = (data.precision * 100).toFixed(1) + '%';
+                        metricsRecall.textContent = (data.recall * 100).toFixed(1) + '%';
+                        metricsF1.textContent = (data.f1_score * 100).toFixed(1) + '%';
+                        metricsSamples.textContent = data.samples;
+                        
+                        currentAccuracyStr = (data.accuracy * 100).toFixed(1) + '%';
+                        statModelAccuracy.textContent = currentAccuracyStr;
+                        
+                        const trainedDate = new Date(data.trained_at);
+                        metricsTrainedAt.textContent = trainedDate.toLocaleString();
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        metricsAccuracy.textContent = 'N/A';
+                    });
+            }
+            
+            // Retrain Model
+            btnRetrain.addEventListener('click', () => {
+                btnRetrain.disabled = true;
+                btnRetrain.innerHTML = '<i class="fa-solid fa-spinner fa-spin icon-spaced"></i> Training Model...';
+                retrainStatusText.textContent = "Model training in progress. This involves generating synthetic feature distributions and fitting a Random Forest Classifier.";
+                retrainStatusText.className = "retrain-status-text info";
+                
+                fetch('/admin/api/retrain', {
+                    method: 'POST'
+                })
+                .then(res => res.json())
+                .then(data => {
+                    btnRetrain.disabled = false;
+                    btnRetrain.innerHTML = '<i class="fa-solid fa-gears icon-spaced"></i> Retrain Random Forest Model';
+                    
+                    if (data.success) {
+                        retrainStatusText.textContent = "Success! Random Forest model retrained and successfully loaded into memory.";
+                        retrainStatusText.className = "retrain-status-text success";
+                        fetchMetrics();
+                        fetchLogs();
+                    } else {
+                        retrainStatusText.textContent = "Error: " + data.error;
+                        retrainStatusText.className = "retrain-status-text danger";
+                    }
+                })
+                .catch(err => {
+                    btnRetrain.disabled = false;
+                    btnRetrain.innerHTML = '<i class="fa-solid fa-gears icon-spaced"></i> Retrain Random Forest Model';
+                    retrainStatusText.textContent = "Training request failed: connection error.";
+                    retrainStatusText.className = "retrain-status-text danger";
+                    console.error("Retrain error:", err);
+                });
+            });
+
+            function refreshAll() {
+                fetchLogs();
+                fetchDomains();
+                fetchMetrics();
+                
+                // Set temporary animation to refresh button
+                btnRefreshGlobal.querySelector('i').classList.add('fa-spin');
+                setTimeout(() => {
+                    btnRefreshGlobal.querySelector('i').classList.remove('fa-spin');
+                }, 1000);
+            }
+
+            // Keep reference for stats
+            const statModelAccuracy = document.getElementById('stat-model-accuracy');
+            
+            // Initial poll
+            refreshAll();
+            // Update counts on overview load
+            setTimeout(() => {
+                fetch('/admin/api/logs')
+                    .then(res => res.json())
+                    .then(data => {
+                        updateSummaryStats(data, currentAccuracyStr);
+                    });
+            }, 500);
+        });
+    </script>
+</body>
+</html>
