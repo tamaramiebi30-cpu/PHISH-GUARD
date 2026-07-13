@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login — PhishGuard</title>
+    <meta name="description" content="Secure login for PhishGuard administrative dashboard.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary:   #060810;
+            --bg-card:      rgba(18, 24, 50, 0.85);
+            --border-color: rgba(255, 255, 255, 0.07);
+            --border-glow:  rgba(99, 102, 241, 0.35);
+            --text-primary: #f0f2ff;
+            --text-muted:   #8892b0;
+            --text-dim:     #4a5578;
+            --accent-blue:  #3b82f6;
+            --accent-blue-glow: rgba(59, 130, 246, 0.4);
+            --accent-purple:#8b5cf6;
+            --accent-red:   #ef4444;
+            --transition:   0.22s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background-image:
+                radial-gradient(ellipse 70% 60% at 50% -5%, rgba(59,130,246,0.10) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 80% 100%, rgba(139,92,246,0.08) 0%, transparent 55%);
+            background-attachment: fixed;
+        }
+
+        /* Subtle grid pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.012'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .login-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 420px;
+            animation: fadeIn 0.5s ease both;
+        }
+
+        @keyframes fadeIn {
+            from { opacity:0; transform: translateY(20px); }
+            to   { opacity:1; transform: translateY(0); }
+        }
+
+        /* Brand */
+        .brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.65rem;
+            margin-bottom: 2.5rem;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            font-size: 2rem;
+            color: var(--accent-blue);
+            filter: drop-shadow(0 0 12px var(--accent-blue-glow));
+        }
+
+        .brand-text {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            color: var(--text-primary);
+        }
+
+        .brand-text span { color: var(--accent-purple); }
+
+        /* Login card */
+        .login-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem;
+            backdrop-filter: blur(24px);
+            box-shadow:
+                0 0 0 1px rgba(255,255,255,0.04) inset,
+                0 25px 60px rgba(0,0,0,0.55);
+        }
+
+        .login-card h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.4rem;
+        }
+
+        .login-card .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        /* Flash errors */
+        .flash-error {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            background: rgba(239,68,68,0.08);
+            border: 1px solid rgba(239,68,68,0.22);
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+            color: #fca5a5;
+            animation: shakeX 0.4s ease;
+        }
+
+        .flash-error i { color: var(--accent-red); flex-shrink:0; }
+
+        @keyframes shakeX {
+            0%,100%{ transform: translateX(0); }
+            20%    { transform: translateX(-6px); }
+            40%    { transform: translateX(6px); }
+            60%    { transform: translateX(-4px); }
+            80%    { transform: translateX(4px); }
+        }
+
+        /* Form */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 1rem;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            pointer-events: none;
+            transition: color var(--transition);
+        }
+
+        .input-wrapper:focus-within .input-icon { color: var(--accent-blue); }
+
+        .form-group input {
+            width: 100%;
+            background: rgba(0,0,0,0.28);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.85rem 1rem 0.85rem 2.6rem;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            outline: none;
+            transition: border-color var(--transition), box-shadow var(--transition);
+        }
+
+        .form-group input::placeholder { color: var(--text-dim); }
+
+        .form-group input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+        }
+
+        /* Toggle password visibility */
+        .toggle-pw {
+            position: absolute;
+            right: 0.9rem;
+            background: none;
+            border: none;
+            color: var(--text-dim);
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 0.2rem;
+            transition: color var(--transition);
+        }
+        .toggle-pw:hover { color: var(--text-muted); }
+
+        /* Submit */
+        .btn-login {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-purple) 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0.95rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: all var(--transition);
+            box-shadow: 0 4px 20px rgba(59,130,246,0.30);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-login::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.1);
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(59,130,246,0.40); }
+        .btn-login:hover::before { opacity: 1; }
+        .btn-login:active { transform: translateY(0); }
+
+        /* Footer note */
+        .login-footer {
+            margin-top: 1.75rem;
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .login-footer a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color var(--transition);
+        }
+
+        .login-footer a:hover { color: var(--text-primary); }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            margin-top: 1.25rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color var(--transition);
+        }
+        .back-link:hover { color: var(--text-primary); }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+
+        <a href="/" class="brand">
+            <i class="fa-solid fa-shield-halved brand-icon"></i>
+            <span class="brand-text">Phish<span>Guard</span></span>
+        </a>
+
+        <div class="login-card">
+            <h1>Admin Access</h1>
+            <p class="subtitle">Sign in to manage the PhishGuard defense center</p>
+
+            <!-- Flash messages from Flask -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-error">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form id="login-form" method="POST" action="/admin/login" autocomplete="on">
+                <div class="form-group">
+                    <label for="login-username">Username</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-user input-icon"></i>
+                        <input
+                            type="text"
+                            id="login-username"
+                            name="username"
+                            placeholder="admin"
+                            autocomplete="username"
+                            required
+                            autofocus
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock input-icon"></i>
+                        <input
+                            type="password"
+                            id="login-password"
+                            name="password"
+                            placeholder="••••••••"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button type="button" class="toggle-pw" id="toggle-pw" aria-label="Toggle password visibility">
+                            <i class="fa-regular fa-eye" id="pw-eye-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login" id="login-btn">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    Sign In to Dashboard
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <i class="fa-solid fa-lock" style="font-size:.7rem"></i>
+                Credentials are verified against the local tbl_admin database
+            </div>
+        </div>
+
+        <a href="/" class="back-link">
+            <i class="fa-solid fa-arrow-left"></i> Back to Scanner
+        </a>
+    </div>
+
+    <script>
+        // Toggle password visibility
+        const togglePw   = document.getElementById('toggle-pw');
+        const pwInput    = document.getElementById('login-password');
+        const pwEyeIcon  = document.getElementById('pw-eye-icon');
+
+        togglePw.addEventListener('click', () => {
+            const hidden = pwInput.type === 'password';
+            pwInput.type = hidden ? 'text' : 'password';
+            pwEyeIcon.className = hidden ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+        });
+
+        // Subtle loading state on submit
+        document.getElementById('login-form').addEventListener('submit', () => {
+            const btn = document.getElementById('login-btn');
+            btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Verifying...';
+            btn.disabled = true;
+        });
+    </script>
+</body>
+</html>

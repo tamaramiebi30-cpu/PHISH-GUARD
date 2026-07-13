@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard — Real-Time URL Phishing Detection</title>
+    <meta name="description" content="Scan any URL instantly for phishing threats. Powered by a Random Forest machine learning classifier with multi-source feature extraction.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/index.css">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <a href="/" class="nav-brand">
+            <i class="fa-solid fa-shield-halved nav-brand-icon"></i>
+            <span class="nav-brand-text">Phish<span>Guard</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="#how-it-works" class="nav-link">How It Works</a>
+            <a href="/admin" class="nav-admin-btn">
+                <i class="fa-solid fa-lock"></i> Admin Panel
+            </a>
+        </div>
+    </nav>
+
+    <!-- Hero + Scanner -->
+    <section class="hero">
+        <div class="hero-badge">
+            <span class="dot"></span>
+            ML-Powered Protection Active
+        </div>
+
+        <h1 class="hero-title">
+            Detect Phishing URLs<br>
+            <span class="gradient-text">Before They Strike</span>
+        </h1>
+
+        <p class="hero-subtitle">
+            Paste any suspicious URL below. Our Random Forest classifier analyses
+            lexical patterns, WHOIS data, SSL validity, and HTML content to
+            deliver an instant verdict.
+        </p>
+
+        <!-- Scanner Card -->
+        <div class="scanner-card">
+            <p class="scanner-label">
+                <i class="fa-solid fa-magnifying-glass-chart" style="margin-right:.4rem;color:var(--accent-blue)"></i>
+                URL Scanner
+            </p>
+
+            <div class="scanner-input-row">
+                <div class="scanner-input-wrapper">
+                    <i class="fa-solid fa-link scanner-input-icon"></i>
+                    <input
+                        type="text"
+                        id="url-input"
+                        placeholder="https://example.com  or  bit.ly/suspicious-link"
+                        autocomplete="off"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        aria-label="URL to scan"
+                    >
+                </div>
+                <button id="scan-btn" aria-label="Scan URL">
+                    <span class="spinner"></span>
+                    <i class="fa-solid fa-radar btn-icon-static"></i>
+                    <span class="btn-label">Scan URL</span>
+                </button>
+            </div>
+
+            <!-- Error display -->
+            <div id="error-panel" class="error-panel" role="alert">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span id="error-message">An error occurred.</span>
+            </div>
+
+            <!-- Result Panel -->
+            <div id="result-panel" role="region" aria-live="polite">
+                <div class="result-inner" id="result-inner">
+
+                    <!-- Confidence Ring -->
+                    <div class="confidence-ring-wrapper" id="ring-wrapper">
+                        <svg viewBox="0 0 80 80" aria-hidden="true">
+                            <circle class="ring-bg" cx="40" cy="40" r="35"/>
+                            <circle class="ring-progress" id="ring-progress" cx="40" cy="40" r="35"/>
+                        </svg>
+                        <span class="ring-value" id="ring-value">0%</span>
+                    </div>
+
+                    <!-- Info -->
+                    <div class="result-info">
+                        <div class="result-verdict-badge" id="verdict-badge">
+                            <i class="fa-solid fa-circle-check" id="verdict-icon"></i>
+                            <span id="verdict-text">SAFE</span>
+                        </div>
+                        <div class="result-domain" id="result-domain">example.com</div>
+                        <div class="result-message" id="result-message">Domain matched in local whitelist.</div>
+                        <div class="result-meta" id="result-meta"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Stats Bar -->
+        <div class="stats-bar" id="stats-bar">
+            <div class="stat-item">
+                <span class="stat-value blue" id="stat-total">—</span>
+                <span class="stat-label">URLs Scanned</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-value red" id="stat-threats">—</span>
+                <span class="stat-label">Threats Blocked</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-value green" id="stat-safe">—</span>
+                <span class="stat-label">Safe Confirmed</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="features-section" id="how-it-works">
+        <h2 class="features-heading">How PhishGuard Works</h2>
+        <p class="features-subheading">Three-layer protection pipeline for real-time threat classification</p>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon blue"><i class="fa-solid fa-bolt"></i></div>
+                <div class="feature-title">Fast-Path Domain Check</div>
+                <p class="feature-desc">Instantly matches the submitted domain against a local SQLite whitelist and blacklist. Known-good domains resolve in milliseconds with zero ML overhead.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon purple"><i class="fa-solid fa-microscope"></i></div>
+                <div class="feature-title">Multi-Source Feature Extraction</div>
+                <p class="feature-desc">Extracts 20 features spanning lexical patterns (URL length, hyphens, IP presence), WHOIS domain age, SSL validity, and static HTML content analysis via BeautifulSoup.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon green"><i class="fa-solid fa-brain"></i></div>
+                <div class="feature-title">Random Forest Inference</div>
+                <p class="feature-desc">A pre-trained scikit-learn Random Forest classifier processes the feature vector and returns a binary verdict (Legitimate / Phishing) with a calibrated confidence score.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon red"><i class="fa-solid fa-shield-halved"></i></div>
+                <div class="feature-title">Safe HTML Parsing</div>
+                <p class="feature-desc">Page content is parsed as a static data tree using BeautifulSoup. No untrusted client-side JavaScript is ever evaluated or executed on the backend — zero script injection risk.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>
+            &copy; 2025 PhishGuard &mdash; Machine Learning Phishing Detection System &nbsp;·&nbsp;
+            <a href="/admin">Admin Dashboard</a>
+        </p>
+    </footer>
+
+    <script>
+    (() => {
+        'use strict';
+
+        const urlInput   = document.getElementById('url-input');
+        const scanBtn    = document.getElementById('scan-btn');
+        const btnLabel   = scanBtn.querySelector('.btn-label');
+        const resultPanel  = document.getElementById('result-panel');
+        const resultInner  = document.getElementById('result-inner');
+        const errorPanel   = document.getElementById('error-panel');
+        const errorMsg     = document.getElementById('error-message');
+
+        const ringProgress = document.getElementById('ring-progress');
+        const ringValue    = document.getElementById('ring-value');
+        const verdictBadge = document.getElementById('verdict-badge');
+        const verdictIcon  = document.getElementById('verdict-icon');
+        const verdictText  = document.getElementById('verdict-text');
+        const resultDomain = document.getElementById('result-domain');
+        const resultMessage= document.getElementById('result-message');
+        const resultMeta   = document.getElementById('result-meta');
+
+        const statTotal   = document.getElementById('stat-total');
+        const statThreats = document.getElementById('stat-threats');
+        const statSafe    = document.getElementById('stat-safe');
+
+        const RING_CIRCUMFERENCE = 2 * Math.PI * 35; // ~220
+
+        // ---- Load live stats ----
+        async function loadStats() {
+            try {
+                const res = await fetch('/admin/api/logs');
+                if (!res.ok) return;
+                const logs = await res.json();
+                statTotal.textContent   = logs.length;
+                const threats = logs.filter(l => l.verdict === 'phishing').length;
+                statThreats.textContent = threats;
+                statSafe.textContent    = logs.length - threats;
+            } catch (_) {
+                // Non-fatal — stats just stay as dashes
+            }
+        }
+
+        loadStats();
+
+        // ---- Utility ----
+        function setRing(pct, color) {
+            const offset = RING_CIRCUMFERENCE * (1 - pct / 100);
+            ringProgress.style.strokeDashoffset = offset;
+            ringProgress.style.stroke = color;
+            ringValue.textContent = Math.round(pct) + '%';
+            ringValue.style.color = color;
+        }
+
+        function showError(msg) {
+            errorMsg.textContent = msg;
+            errorPanel.style.display = 'flex';
+            resultPanel.style.display = 'none';
+            urlInput.classList.add('input-error');
+        }
+
+        function hideError() {
+            errorPanel.style.display = 'none';
+            urlInput.classList.remove('input-error');
+        }
+
+        function setLoading(on) {
+            scanBtn.classList.toggle('loading', on);
+            scanBtn.disabled = on;
+            btnLabel.textContent = on ? 'Scanning...' : 'Scan URL';
+            if (on) {
+                resultPanel.style.display = 'none';
+                hideError();
+            }
+        }
+
+        function renderResult(data) {
+            const isPhishing = data.verdict === 'phishing';
+            const confidencePct = Math.round(data.confidence * 100);
+            const color = isPhishing ? 'var(--accent-red)' : 'var(--accent-green)';
+
+            // Ring
+            setRing(0, color);           // reset first
+            setTimeout(() => setRing(confidencePct, color), 50);
+
+            // Verdict badge
+            verdictBadge.className = 'result-verdict-badge ' + (isPhishing ? 'phishing' : 'safe');
+            verdictIcon.className  = isPhishing
+                ? 'fa-solid fa-triangle-exclamation'
+                : 'fa-solid fa-circle-check';
+            verdictText.textContent = isPhishing ? 'PHISHING DETECTED' : 'SAFE';
+
+            // Inner card colour class
+            resultInner.className = 'result-inner ' + (isPhishing ? 'phishing' : 'safe');
+
+            // Domain & message
+            resultDomain.textContent  = data.domain || new URL(data.url).hostname;
+            resultMessage.textContent = data.message || '';
+
+            // Tags
+            const method = data.is_fast_path ? 'Fast-Path Match' : 'ML Classifier';
+            const methodClass = data.is_fast_path ? 'method-fast' : 'method-ml';
+            resultMeta.innerHTML = `
+                <span class="result-tag ${methodClass}">${method}</span>
+                <span class="result-tag">${confidencePct}% confidence</span>
+                ${data.diagnostics ? '<span class="result-tag">Full analysis</span>' : ''}
+            `;
+
+            resultPanel.style.display = 'block';
+            loadStats(); // refresh counts
+        }
+
+        // ---- Scan handler ----
+        async function doScan() {
+            const raw = urlInput.value.trim();
+            if (!raw) {
+                showError('Please enter a URL before scanning.');
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 15000); // 15s UI timeout
+
+                const res = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: raw }),
+                    signal: controller.signal
+                });
+                clearTimeout(timer);
+
+                const data = await res.json();
+
+                if (!res.ok || data.error) {
+                    showError(data.error || 'The server returned an error. Please try again.');
+                    return;
+                }
+
+                renderResult(data);
+
+            } catch (err) {
+                if (err.name === 'AbortError') {
+                    showError('Request timed out. The URL may be unreachable or taking too long to analyse.');
+                } else {
+                    showError('Could not connect to the PhishGuard API. Make sure the server is running.');
+                }
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        // ---- Event listeners ----
+        scanBtn.addEventListener('click', doScan);
+
+        urlInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') doScan();
+        });
+
+        urlInput.addEventListener('input', () => {
+            urlInput.classList.remove('input-error');
+            errorPanel.style.display = 'none';
+        });
+
+        // Auto-focus on load
+        urlInput.focus();
+    })();
+    </script>
+</body>
+</html>

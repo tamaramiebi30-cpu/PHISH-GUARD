@@ -1,0 +1,9 @@
+flask
+flask-cors
+scikit-learn
+beautifulsoup4
+lxml
+requests
+python-whois
+numpy
+pandas
