@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard Security Panel</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="popup-container">
+        <!-- Header -->
+        <header class="popup-header">
+            <div class="logo">
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <span class="logo-text">Phish<span>Guard</span></span>
+            </div>
+            <div class="engine-status">
+                <span class="status-dot"></span>
+                <span>Active</span>
+            </div>
+        </header>
+
+        <!-- Main Display Panel -->
+        <div class="status-panel" id="status-panel-loading">
+            <div class="spinner"></div>
+            <p>Initializing security analysis...</p>
+        </div>
+
+        <div class="status-panel hidden" id="status-panel-active">
+            <!-- Security Gauge Area -->
+            <div class="gauge-container">
+                <div class="gauge-circle" id="risk-gauge">
+                    <div class="gauge-inner">
+                        <span class="risk-number" id="risk-percentage">0%</span>
+                        <span class="risk-label">Risk Rating</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verdict Text -->
+            <div class="verdict-wrapper">
+                <h2 id="verdict-title">Scanning Domain</h2>
+                <p class="domain-text" id="target-domain">domain.com</p>
+            </div>
+
+            <!-- Action Summary -->
+            <div class="features-summary" id="features-summary-list">
+                <!-- Populated dynamically -->
+            </div>
+
+            <!-- Panel Actions -->
+            <div class="panel-actions">
+                <button class="btn btn-secondary" id="btn-dashboard">
+                    <i class="fa-solid fa-chart-pie icon-spaced"></i> Open Dashboard
+                </button>
+                <button class="btn btn-danger" id="btn-report-false">
+                    <i class="fa-solid fa-flag icon-spaced"></i> Report Domain
+                </button>
+            </div>
+        </div>
+        
+        <div class="status-panel hidden" id="status-panel-unsupported">
+            <div class="unsupported-icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h2>System Browser Page</h2>
+            <p>PhishGuard does not monitor internal system pages, local file systems, or empty tabs.</p>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>
